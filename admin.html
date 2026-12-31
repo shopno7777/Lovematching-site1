@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LOVEMATCHING Admin</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 25px;
+      font-family: Arial, sans-serif;
+      background: #fff0f6;
+      color: #382039;
+    }
+    .container {
+      max-width: 650px;
+      margin: 40px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 18px;
+      box-shadow: 0 5px 25px #0001;
+    }
+    h1 { color: #e84393; text-align: center; }
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 13px;
+      margin: 9px 0;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+    input { border: 1px solid #ddd; }
+    button {
+      border: 0;
+      background: #e84393;
+      color: white;
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+    .entry {
+      background: #fff0f6;
+      padding: 12px;
+      margin: 12px 0;
+      border-radius: 10px;
+      overflow-wrap: anywhere;
+    }
+    #message { text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>💗 LOVEMATCHING</h1>
+    <h2>Admin Dashboard</h2>
+
+    <section id="login">
+      <p>Admin login</p>
+      <input id="email" type="email"
+        placeholder="Admin email" autocomplete="username">
+      <input id="password" type="password"
+        placeholder="Admin password" autocomplete="current-password">
+      <button id="loginBtn">Login</button>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <h3>Private Submissions</h3>
+      <button id="refreshBtn">Refresh submissions</button>
+      <button id="logoutBtn">Logout</button>
+      <div id="entries"></div>
+    </section>
+
+    <p id="message">Please sign in.</p>
+  </div>
+
+  <script type="module">
+    import { initializeApp }
+      from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+
+    import {
+      getAuth, signInWithEmailAndPassword,
+      onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+
+    import {
+      getFirestore, collection, getDocs
+    } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+    apiKey: "AIzaSyDe2gluBmqesPrxYGWWyvkY4f9KSvrAE1c",
+    authDomain: "lovelgc.firebaseapp.com",
+    projectId: "lovelgc",
+    storageBucket: "lovelgc.firebasestorage.app",
+    messagingSenderId: "1009889491712",
+    appId: "1:1009889491712:web:da0955a75fc5f5367211e5",
+    measurementId: "G-PFW33HSRQQ"
+      // Replace this with your actual Firebase configuration
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const login = document.getElementById("login");
+    const dashboard = document.getElementById("dashboard");
+    const message = document.getElementById("message");
+    const entries = document.getElementById("entries");
+
+    document.getElementById("loginBtn").onclick = async () => {
+      message.textContent = "Signing in...";
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("email").value,
+          document.getElementById("password").value
+        );
+      } catch (error) {
+        message.textContent = "Login failed. Check your details.";
+      }
+    };
+
+    onAuthStateChanged(auth, user => {
+      if (user) {
+        login.classList.add("hidden");
+        dashboard.classList.remove("hidden");
+        message.textContent = "Signed in. Loading protected data...";
+        loadSubmissions();
+      } else {
+        login.classList.remove("hidden");
+        dashboard.classList.add("hidden");
+        entries.replaceChildren();
+        message.textContent = "Please sign in.";
+      }
+    });
+
+    async function loadSubmissions() {
+      entries.replaceChildren();
+      message.textContent = "Loading...";
+
+      try {
+        const snapshot = await getDocs(collection(db, "submissions"));
+
+        if (snapshot.empty) {
+          message.textContent = "No submissions yet.";
+          return;
+        }
+
+        snapshot.forEach(doc => {
+          const card = document.createElement("div");
+          card.className = "entry";
+
+          const heading = document.createElement("strong");
+          heading.textContent = "Submission: " + doc.id;
+
+          const content = document.createElement("pre");
+          content.textContent = JSON.stringify(doc.data(), null, 2);
+
+          card.append(heading, content);
+          entries.appendChild(card);
+        });
+
+        message.textContent =
+          "Loaded " + snapshot.size + " submission(s).";
+      } catch (error) {
+        message.textContent =
+          "Could not load submissions. Check admin permissions.";
+      }
+    }
+
+    document.getElementById("refreshBtn").onclick =
+      loadSubmissions;
+
+    document.getElementById("logoutBtn").onclick =
+      async () => {
+        await signOut(auth);
+      };
+  </script>
+</body>
+</html>
