@@ -97,4 +97,27 @@
 })();
 </script>
 </body>
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+  import { getAuth } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+  import { getFirestore } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+  
+  apiKey: "AIzaSyDe2gluBmqesPrxYGWWyvkY4f9KSvrAE1c",
+  authDomain: "lovelgc.firebaseapp.com",
+  projectId: "lovelgc",
+  storageBucket: "lovelgc.firebasestorage.app",
+  messagingSenderId: "1009889491712",
+  appId: "1:1009889491712:web:da0955a75fc5f5367211e5",
+  measurementId: "G-PFW33HSRQQ"
+};
+
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  console.log("LOVEMATCHING Firebase connected!");
+  </script>
 </html>
