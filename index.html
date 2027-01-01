@@ -96,7 +96,6 @@
  $('share').onclick=async()=>{const data={title:'LOVEMATCHING',text:'Try LOVEMATCHING and discover your totally-unscientific love match! 😂',url:location.href};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard){await navigator.clipboard.writeText(data.text+' '+data.url);$('shareStatus').textContent='Share message copied! Paste it into your chat.';}else{$('shareStatus').textContent='Copy this page address from your browser to share it.';}}catch(e){if(e.name!=='AbortError')$('shareStatus').textContent='Sharing is unavailable. You can copy the page address instead.';}};
 })();
 </script>
-</body>
   <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
   import { getAuth } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
@@ -123,4 +122,6 @@ document.body.insertAdjacentHTML(
   '<p style="text-align:center;padding:10px;color:green">Firebase initialized successfully!</p>'
 );
   </script>
+</body>
+  
 </html>
